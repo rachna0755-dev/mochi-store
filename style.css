@@ -1,0 +1,24 @@
+/* Mochi Store — pastel theme */
+:root {
+  --pink: #f4a9c6;
+  --light-pink: #fff0f5;
+  --cream: #fffaf5;
+  --dark-pink: #9b526f;
+  --text: #59434b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Trebuchet MS", sans-serif;
+}
+
+button {
+  cursor: pointer;
+}
