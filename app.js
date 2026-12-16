@@ -1,0 +1,17 @@
+const products=[
+{id:1,name:"Mochi Bottle",category:"Accessories",price:499,art:"🧴",desc:"A pastel pink bottle for your everyday adventures."},
+{id:2,name:"Momo Sticker Pack",category:"Arts & Crafts",price:99,art:"♡",desc:"A little collection of sweet bunny-inspired stickers."},
+{id:3,name:"Pastel Memo Pad",category:"Arts & Crafts",price:129,art:"▤",desc:"A pretty place for notes, lists and little ideas."},
+{id:4,name:"Strawberry Pouch",category:"Accessories",price:249,art:"▱",desc:"A soft-looking pouch for your tiny essentials."},
+{id:5,name:"Kawaii Bookmark Set",category:"Arts & Crafts",price:79,art:"✿",desc:"Make every reading break a little more lovely."},
+{id:6,name:"Momo Mini Plush",category:"Cute Finds",price:349,art:"🐰",desc:"A little bunny friend to brighten your desk."}
+];
+let cart=JSON.parse(localStorage.getItem("mochi-cart")||"[]"),active="All";
+const categories=["All",...new Set(products.map(p=>p.category))];
+function renderCategories(){document.getElementById("categories").innerHTML=categories.map(c=>'<button class="chip '+(active===c?'active':'')+'" data-category="'+c+'">'+c+'</button>').join("");document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{active=b.dataset.category;renderCategories();renderProducts()})}
+function renderProducts(){const shown=active==="All"?products:products.filter(p=>p.category===active);document.getElementById("products").innerHTML=shown.map(p=>'<article class="product"><div class="product-art">'+p.art+'</div><div class="product-info"><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="price-row"><span class="price">₹'+p.price+'</span><button class="add" data-add="'+p.id+'">Add to bag</button></div></div></article>').join("");document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>add(Number(b.dataset.add)))}
+function save(){localStorage.setItem("mochi-cart",JSON.stringify(cart));renderCart()}
+function add(id){const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,qty:1});save()}
+function change(id,n){const item=cart.find(x=>x.id===id);if(item){item.qty+=n;if(item.qty<1)cart=cart.filter(x=>x.id!==id)}save()}
+function renderCart(){document.getElementById("cart-count").textContent=cart.reduce((s,x)=>s+x.qty,0);document.getElementById("cart-items").innerHTML=cart.length?cart.map(x=>{const p=products.find(y=>y.id===x.id);return '<div class="cart-line"><div><strong>'+p.name+'</strong><small>₹'+p.price+' each</small></div><div class="qty"><button data-change="'+p.id+'" data-n="-1">−</button>'+x.qty+'<button data-change="'+p.id+'" data-n="1">+</button></div></div>'}).join(""):'<p class="empty">Your bag is waiting for a little something.</p>';document.getElementById("cart-total").textContent="₹"+cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0);document.querySelectorAll("[data-change]").forEach(b=>b.onclick=()=>change(Number(b.dataset.change),Number(b.dataset.n)))}
+document.getElementById("open-cart").onclick=()=>document.getElementById("overlay").classList.add("open");document.getElementById("close-cart").onclick=()=>document.getElementById("overlay").classList.remove("open");document.getElementById("overlay").onclick=e=>{if(e.target.id==="overlay")e.currentTarget.classList.remove("open")};document.getElementById("checkout").onclick=()=>alert("Thanks for visiting Mochi Store! Online checkout and payment setup will be added in a later step.");renderCategories();renderProducts();renderCart();
